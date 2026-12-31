@@ -891,9 +891,9 @@ body.in-hall .chatfab{display:block;position:fixed;left:8px;bottom:8px;z-index:4
             </div>
             <div class="tm-live">🔄 <span id="dashLive"></span></div>
             <div id="dashAuto" class="tm-auto hidden"></div>
-            <h4 class="tm-h">🏅 TOP 3 HIGHEST EARNERS</h4>
+            <h4 class="tm-h">🏅 WINNERS</h4>
             <div class="tm-top3" id="dashTop3"></div>
-            <h4 class="tm-h">🏆 OTHER RANKINGS <span class="tm-tag">(RANKED BY STARS)</span></h4>
+            <h4 class="tm-h">🏆 ALL STUDENTS <span class="tm-tag">(RANKED BY STARS)</span></h4>
             <div class="tm-table tm-gold"><table><thead><tr><th>Rank</th><th>Student Name</th><th>Class</th><th>Total Stars</th></tr></thead><tbody id="dashBoard"></tbody></table></div>
             <h4 class="tm-h">❌ STUDENTS' MISTAKES (MISTAKES ONLY):</h4>
             <div class="tm-table"><table><thead><tr><th>Time</th><th>Student</th><th>Class</th><th>Mistake Detail</th><th>Deduction</th></tr></thead><tbody id="dashMistakes"></tbody></table></div>
@@ -1228,7 +1228,7 @@ function switchView(v) {
     ['homeGrid', 'activity1View', 'activity5View', 'activity3View', 'activity4View'].forEach(i => $(i).classList.add('hidden'));
     $(v === 'home' ? 'homeGrid' : v + 'View').classList.remove('hidden');
     if (v === 'activity1') renderExplore();
-    if (v === 'activity4' && !actFinished[v] && actLeft[v] > 0) { renderParty(); if (party.code) partyRun(true); }
+    if (v === 'activity4' && !actFinished[v] && actLeft[v] > 0) { party.code = partyCode(); renderParty(); if (party.code) partyRun(true); }
     actCur = ACT_LIMITS[v] ? v : null; actLast = Date.now(); tick(); renderHub(); window.scrollTo(0, 0);
 }
 function closeTimeUp() { $('timeUpModal').classList.add('hidden'); }
@@ -1402,7 +1402,17 @@ const FOODS = [
     { id: 'laddu', set: 'indian', name: 'Laddu', cost: 3, info: 'A sweet round treat shared on happy days.', art: () => plate(many([[30, 56], [50, 60], [70, 56], [40, 40], [60, 40], [50, 24]], (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="#f7a823" ${O}/><circle cx="${x - 3}" cy="${y - 3}" r="1.8" fill="#fff3c4"/><circle cx="${x + 4}" cy="${y + 2}" r="1.8" fill="#2f9e44"/>`)) },
     { id: 'bananaleaf', set: 'indian', name: 'Banana leaf rice', cost: 5, info: 'Rice with vegetables and curry served on a banana leaf.', art: () => plate(`<path d="M4 58Q30 26 96 36Q78 76 4 58Z" fill="#2f9e44" ${O}/><path d="M8 58Q50 46 94 37" stroke="#8fd573" stroke-width="2" fill="none"/><ellipse cx="44" cy="52" rx="18" ry="11" fill="#fffdf5" ${O}/><circle cx="68" cy="47" r="8" fill="#f2b134" ${O}/><circle cx="66" cy="61" r="6" fill="#c8321f" ${O}/>`) }
 ];
-const food = id => FOODS.find(f => f.id === id);
+/* ===== Traditional drinks (each culture has its own) ===== */
+const glassArt = inner => `<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="70" rx="40" ry="8" fill="#fff" stroke="#3a2540" stroke-width="2.5"/>${inner}</svg>`;
+const DRINKS = [
+    { id: 'sirap', set: 'malay', name: 'Sirap bandung', cost: 0, info: 'A sweet pink drink made with rose syrup and milk.', art: () => glassArt(`<path d="M32 18H68L63 66H37Z" fill="#f9a8c9" ${O}/><path d="M34 26H66L65 34H35Z" fill="#fbd0e2"/><rect x="40" y="38" width="9" height="9" rx="2" fill="#fff" opacity=".7"/><rect x="53" y="46" width="9" height="9" rx="2" fill="#fff" opacity=".7"/><path d="M58 4L52 40" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>`) },
+    { id: 'cendol', set: 'malay', name: 'Cendol', cost: 0, info: 'A cold dessert drink with green jelly, coconut milk and palm sugar.', art: () => glassArt(`<path d="M30 16H70L64 66H36Z" fill="#fff8e6" ${O}/><path d="M33 36H67L64 66H36Z" fill="#9ccc3c"/><path d="M36 50q6 -6 12 0t12 0" stroke="#5a8a1c" stroke-width="3" fill="none"/><path d="M31 20H69L68 30H32Z" fill="#8a4b1f"/><path d="M38 24q4 -4 8 0M52 24q4 -4 8 0" stroke="#5c2f0e" stroke-width="2" fill="none"/>`) },
+    { id: 'chrysanthemum', set: 'chinese', name: 'Chrysanthemum tea', cost: 0, info: 'A light golden tea made from dried chrysanthemum flowers.', art: () => glassArt(`<path d="M28 30H72Q72 62 50 64Q28 62 28 30Z" fill="#fff" ${O}/><path d="M31 33H69Q68 58 50 60Q32 58 31 33Z" fill="#f6d55c"/><circle cx="42" cy="44" r="6" fill="#fff6c4" ${O}/><circle cx="56" cy="48" r="6" fill="#fff6c4" ${O}/><circle cx="42" cy="44" r="2" fill="#f2a900"/><circle cx="56" cy="48" r="2" fill="#f2a900"/><path d="M72 36q12 4 0 16" fill="none" stroke="#3a2540" stroke-width="3"/>`) },
+    { id: 'soya', set: 'chinese', name: 'Soya bean milk', cost: 0, info: 'A creamy white drink made from soya beans, sweet and warm.', art: () => glassArt(`<path d="M34 14H66L62 66H38Z" fill="#fffdf4" ${O}/><path d="M36 28H64L62 66H38Z" fill="#f3ecd2"/><ellipse cx="42" cy="22" rx="5" ry="3" fill="#d9c27a"/><ellipse cx="55" cy="22" rx="5" ry="3" fill="#d9c27a"/><path d="M60 4L55 38" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>`) },
+    { id: 'tehtarik', set: 'indian', name: 'Teh tarik', cost: 0, info: 'Milk tea that is "pulled" from one cup to another to make it frothy.', art: () => glassArt(`<path d="M32 16H68L63 66H37Z" fill="#c98a4d" ${O}/><path d="M32 16H68L67 28Q50 36 33 28Z" fill="#f6e6c8"/><circle cx="42" cy="21" r="3" fill="#fff"/><circle cx="54" cy="19" r="3" fill="#fff"/><circle cx="60" cy="23" r="2.5" fill="#fff"/>`) },
+    { id: 'lassi', set: 'indian', name: 'Mango lassi', cost: 0, info: 'A thick, cool yoghurt drink with sweet mango.', art: () => glassArt(`<path d="M32 16H68L63 66H37Z" fill="#fdc23a" ${O}/><path d="M33 24H67L66 32H34Z" fill="#fde28a"/><path d="M60 8q10 -4 14 4q-8 6 -14 -4" fill="#2f9e44" ${O}/><circle cx="46" cy="48" r="4" fill="#f59e0b"/><circle cx="55" cy="40" r="3" fill="#f59e0b"/>`) }
+];
+const food = id => FOODS.find(f => f.id === id) || DRINKS.find(f => f.id === id);
 const FOOD_BM = {
     nasilemak: 'Nasi dimasak dengan santan, dihidang bersama sambal, telur dan ikan bilis.', ketupat: 'Nasi dimasak dalam anyaman daun. Popular pada Hari Raya.',
     kuih: 'Kuih manis dan lembut yang berlapis warna-warni.', rendang: 'Daging dimasak perlahan dengan santan dan rempah.',
@@ -1525,7 +1535,7 @@ const PHRASES = ['Hello, everyone!', 'I am wearing …', 'I will bring …', 'Wh
 const RUDE = /\b(stupid|idiot|ugly|hate|dumb|shut up|loser|bodoh|hodoh|babi|sial|bangang|fuck|shit|bitch)\b/gi;
 const clean = t => String(t || '').replace(/(https?:\/\/|www\.)\S+/gi, '***').replace(/\d[\d\s-]{5,}\d/g, '***').replace(RUDE, '***').trim().slice(0, 120);
 
-let party = { code: '', stage: 'code', sent: 0, outfit: 'kurung', items: {}, colors: {}, foods: [], extra: [], ate: {}, king: '', queen: '', state: { members: {}, msgs: [] } };
+let party = { code: '', stage: 'code', sent: 0, outfit: 'kurung', items: {}, colors: {}, foods: [], drink: '', extra: [], ate: {}, king: '', queen: '', state: { members: {}, msgs: [] } };
 const myId = (() => { let d = ''; try { d = sessionStorage.getItem('oq_party_id') || ''; } catch (e) {} if (!d) { d = 'p' + Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('oq_party_id', d); } catch (e) {} } return d; })();
 let partyTimer = null, partyBusy = false, pendingText = [], partyMem = {};
 const spent = () => wear(party.outfit).cost + itemCost(party.outfit) + party.foods.reduce((n, id) => n + food(id).cost, 0) + party.extra.reduce((n, id) => n + morePrice(id), 0);
@@ -1549,7 +1559,7 @@ async function partySync() {
     if (!party.code || partyBusy) return;
     partyBusy = true;
     const text = pendingText.shift() || '';
-    const req = { code: party.code, id: myId, text, me: { name: currentStudentName, outfit: party.outfit, color: myColour(party.outfit), look: itemsOf(party.outfit), foods: party.foods, extra: party.extra, ate: party.ate, inside: party.stage === 'inside', king: party.king, queen: party.queen, done: !!party.done, left: !!party.left } };
+    const req = { code: party.code, id: myId, text, me: { name: currentStudentName, outfit: party.outfit, color: myColour(party.outfit), look: itemsOf(party.outfit), foods: party.foods, drink: party.drink, extra: party.extra, ate: party.ate, inside: party.stage === 'inside', king: party.king, queen: party.queen, done: !!party.done, left: !!party.left } };
     try {
         party.state = CHAT_URL ? await (await fetch(CHAT_URL, { method: 'POST', body: JSON.stringify(req) })).json() : localSync(req);
         if (!party.state.members) throw new Error('bad reply');
@@ -1569,9 +1579,11 @@ function partyRun(on) {
 }
 if (!CHAT_URL) window.addEventListener('storage', () => { if (partyTimer) partySync(); });
 
+/* every room code has its own party room, so only the classmates in the same room meet */
+function partyCode() { return (typeof myRoom !== 'undefined' && myRoom) ? 'R' + myRoom : ((currentStudentClass || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'CLASS'); }
 function renderParty() {
     if (party.stage === 'code') {                     // no code to type: classmates share a room by their class name
-        party.code = (typeof myRoom !== 'undefined' && myRoom) ? 'R' + myRoom : ((currentStudentClass || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'CLASS');
+        party.code = partyCode();
         party.stage = 'dress'; renderParty(); partyRun(true); return;
     }
     const inside = party.stage === 'inside';
@@ -1586,6 +1598,7 @@ function renderParty() {
            ${CHECK_MODE ? '<p class="center"><button class="link" onclick="totalStars+=40;updateStarDisplay();renderParty()">Teacher check: give me 40 stars</button></p>' : ''}
            <div class="panel"><h3 class="center">1. Choose your outfit</h3><p class="center">Tap a character to dress it up.</p><div class="shop" id="wardrobe"></div><div id="colourBox"></div></div>
            <div class="panel"><h3 class="center">2. Choose food to bring</h3><p class="center">Bring <b>2 dishes</b>. Every 10 ⭐ you earn lets you bring 1 more.<br>You chose <b id="dishCount"></b>.</p><div class="shop" id="menu"></div></div>
+           <div class="panel"><h3 class="center">3. Choose a drink to bring</h3><p class="center">Bring <b>1 drink</b> (free). Tap again to take it back.</p><div class="shop" id="drinkMenu"></div></div>
            <button class="main-btn" onclick="enterHouse()">🏡 Enter the Rumah Terbuka</button>`)
         + `<div class="panel chat"><h3>💬 Class chat <small id="netMsg"></small></h3>${CHAT_URL ? '' : '<p class="ex">Practice mode: this chat works on this computer only.</p>'}
            <div id="chatLog" class="chatlog" aria-live="polite"></div>
@@ -1619,6 +1632,7 @@ function paintParty() {
             }).join('')}</div>`).join('') +
             `<h4>🎨 Choose your ${part} colour</h4><div class="swatches">${COLOURS.map(([n, hex]) => `<button class="swatch ${me === hex ? 'sel' : ''}" aria-pressed="${me === hex}" onclick="pickColour('${hex}')"><i style="background:${hex}"></i>${n}</button>`).join('')}</div>`;
         $('menu').innerHTML = FOODS.map(f => card('food', f, f.art())).join('');
+        $('drinkMenu').innerHTML = DRINKS.map(d => `<button class="item ${party.drink === d.id ? 'good' : ''}" aria-pressed="${party.drink === d.id}" onclick="chooseDrink('${d.id}')">${d.art()}<b>${d.name}</b><span>Free</span></button>`).join('');
         $('dishCount').textContent = party.foods.length + ' of ' + maxDishes() + ' dishes';
         return;
     }
@@ -1632,11 +1646,11 @@ function paintParty() {
     paintCrown(members, king, queen);
 }
 // every dish on the table has a few bites; everyone's bites are added together
-const mine = () => ({ inside: true, foods: party.foods, extra: party.extra, ate: party.ate });
+const mine = () => ({ inside: true, foods: party.foods, drink: party.drink, extra: party.extra, ate: party.ate });
 function tableDishes() {
     const all = Object.entries(party.state.members || {}).filter(([id]) => id !== myId).concat([[myId, mine()]]);
     const eaten = key => all.reduce((n, [, m]) => n + ((m.ate && m.ate[key]) || 0), 0);
-    return all.filter(([, m]) => m.inside).flatMap(([id, m]) => (m.foods || []).concat(m.extra || []).map((f, i) => ({ key: id + 'x' + i, f: food(f), left: Math.max(0, SERVINGS - eaten(id + 'x' + i)) }))).filter(d => d.f);
+    return all.filter(([, m]) => m.inside).flatMap(([id, m]) => (m.drink ? [m.drink] : []).concat(m.foods || [], m.extra || []).map((f, i) => ({ key: id + 'x' + i, f: food(f), left: Math.max(0, SERVINGS - eaten(id + 'x' + i)) }))).filter(d => d.f);
 }
 function paintFeast() {
     const list = tableDishes(), there = list.filter(d => d.left), gone = list.length - there.length;
@@ -1686,6 +1700,7 @@ function choose(kind, id) {
     }
     paintParty(); partySync();
 }
+function chooseDrink(id) { party.drink = party.drink === id ? '' : id; paintParty(); partySync(); }
 function usePhrase(i) { const t = $('chatText'); t.value = PHRASES[i].replace('I am wearing …', (colourName(party.outfit) && !/hijab|sampin/.test(partOf(party.outfit)) ? 'I am wearing my ' + colourName(party.outfit) + ' ' + wear(party.outfit).name + '.' : 'I am wearing my ' + wear(party.outfit).name + (colourName(party.outfit) ? ' with ' + (colourName(party.outfit) === 'orange' ? 'an ' : 'a ') + colourName(party.outfit) + ' ' + partOf(party.outfit) : '') + '.')).replace('I will bring …', 'I will bring ' + (party.foods.map(f => food(f).name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') || '…') + '.'); t.focus(); }
 function sendChat() { const t = $('chatText'), v = clean(t.value); if (!v) return; t.value = ''; pendingText.push(v); partySync(); }
 function enterHouse() { if (party.foods.length < 2) { showFeedbackPop('Choose 2 dishes first', false); return; } party.stage = 'inside'; renderParty(); partySync(); speakWithDuck('Welcome to Rumah Terbuka! Have fun!', 0.9); showFinish('activity4'); window.scrollTo(0, 0); }
@@ -1875,7 +1890,7 @@ window.onload = function () {
             flushing = true;
             const mist = pendingMist.splice(0);
             try {
-                const r = await srv().call({ a: 'progress', code: myRoom, sid: mySid, name: currentStudentName, cls: currentStudentClass, q: totalQuarterRoses, done: !!myDone, mist: mist, fin: Object.keys(actFinished).filter(k => actFinished[k]), sc: actScore, tl: Object.fromEntries(Object.keys(actLeft).map(k => [k, Math.round(actLeft[k])])) });
+                const r = await srv().call({ a: 'progress', code: myRoom, sid: mySid, name: currentStudentName, cls: currentStudentClass, q: totalStars, done: !!myDone, mist: mist, fin: Object.keys(actFinished).filter(k => actFinished[k]), sc: actScore, tl: Object.fromEntries(Object.keys(actLeft).map(k => [k, Math.round(actLeft[k])])) });
                 if (r.gone) { flushing = false; roomEnded(); return; }
             } catch (e) { pendingMist = mist.concat(pendingMist); }
             flushing = false;
@@ -1895,7 +1910,7 @@ window.onload = function () {
             myDone = true; saveMyProgress(true); openFinal();
         }
         function restoreProgress(rs) {
-            totalQuarterRoses = Number(rs.q) || 0; updateFlowerDisplay();
+            totalStars = Number(rs.q) || 0; updateStarDisplay();
             (rs.fin || []).forEach(id => { if (ACT_LIMITS[id]) { actFinished[id] = true; lockAct(id, true); } });
             Object.keys(rs.sc || {}).forEach(k => { actScore[k] = Number(rs.sc[k]) || 0; });
             Object.keys(rs.tl || {}).forEach(k => { if (ACT_LIMITS[k]) { actLeft[k] = Math.min(actLeft[k], Number(rs.tl[k])); if (actLeft[k] <= 0) lockAct(k); } });
@@ -1924,7 +1939,7 @@ window.onload = function () {
         }
         document.addEventListener('visibilitychange', () => { if (!document.hidden && hostCode) keepAwake(true); });
 
-        let hostCode = null, hostRoom = null, hostTimer = null, hostTick = null, autoEndAt = null, hostEnding = false, hostPolling = false;
+        let hostParty = null, hostCode = null, hostRoom = null, hostTimer = null, hostTick = null, autoEndAt = null, hostEnding = false, hostPolling = false;
 
         /* Teacher password: checked by the Licenses tab of the Google Sheet (never stored in this file) */
         function getDeviceId() {
@@ -1993,7 +2008,7 @@ window.onload = function () {
             hostPolling = true;
             try {
                 const r = await srv().call({ a: 'snap', code: hostCode });
-                if (r.gone) { hostGone(); } else { hostRoom = r; renderHostViews(); if (r.status === 'started' && !document.getElementById('hostModal').classList.contains('hidden')) { closeHost(); openDash(); } }
+                if (r.gone) { hostGone(); } else { hostRoom = r; try { hostParty = await srv().call({ code: 'R' + hostCode, id: 'teacher', me: {}, peek: true }); } catch (e) {} renderHostViews(); if (r.status === 'started' && !document.getElementById('hostModal').classList.contains('hidden')) { closeHost(); openDash(); } }
             } catch (e) {}
             hostPolling = false;
         }
@@ -2025,13 +2040,15 @@ window.onload = function () {
             if (document.getElementById('dashModal').classList.contains('hidden')) return;
             document.getElementById('dashLive').textContent = 'Live record for Room ' + (hostCode || '') + ' (updated ' + timeText(Date.now()) + ') • ' + st.length + ' students';
             const ranked = st.slice().sort((a, b) => (b.q - a.q) || ((a.joined || 0) - (b.joined || 0)));
-            const medals = ['🥇', '🥈', '🥉'], places = ['1ST PLACE', '2ND PLACE', '3RD PLACE'];
-            document.getElementById('dashTop3').innerHTML = [0, 1, 2].map(i => {
-                const x = ranked[i];
-                return '<div class="tm-t' + (i + 1) + '"><div class="m">' + medals[i] + '</div><div class="p">' + places[i] + '</div><div class="n">' + (x ? esc(x.name) : '—') + '</div>' + (x ? '<div>' + esc(x.cls) + ' • <b>' + x.q + ' ⭐</b> • ' + (x.nfin || 0) + '/3 submitted</div>' : '') + '</div>';
-            }).join('');
-            const others = ranked.slice(3);
-            document.getElementById('dashBoard').innerHTML = others.length ? others.map((x, i) => '<tr><td>' + (i + 4) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.cls) + '</td><td><b>' + x.q + ' ⭐</b> <span style="color:#64748b;font-size:.8rem">(' + (x.nfin || 0) + '/3 submitted)</span></td></tr>').join('') : '<tr><td class="e" colspan="4">Other students will appear here.</td></tr>';
+            const pm = (hostParty && hostParty.members) || {};
+            const tallyP = key => { const c = {}; Object.values(pm).forEach(m => { if (m.inside && m[key] && pm[m[key]]) c[m[key]] = (c[m[key]] || 0) + 1; }); const votes = Math.max(0, ...Object.values(c)); return { votes: votes, names: Object.keys(c).filter(id => c[id] === votes).map(id => pm[id].name) }; };
+            const voteEnded = Object.values(pm).some(m => m.done);
+            const champ = ranked[0];
+            const royal = (icon, title, key, cls) => { const w = tallyP(key); return '<div class="' + cls + '"><div class="m">' + icon + '</div><div class="p">' + title + '</div><div class="n">' + (w.names.length ? w.names.map(esc).join(' & ') : '—') + '</div><div>' + (w.names.length ? w.votes + ' vote' + (w.votes > 1 ? 's' : '') + ' • ' : '') + (voteEnded ? 'final' : 'voting in progress') + '</div></div>'; };
+            document.getElementById('dashTop3').innerHTML =
+                '<div class="tm-t1"><div class="m">🏆</div><div class="p">ENGLISH CHAMPION</div><div class="n">' + (champ ? esc(champ.name) : '—') + '</div>' + (champ ? '<div>' + esc(champ.cls) + ' • <b>' + champ.q + ' ⭐</b> • ' + (champ.nfin || 0) + '/3 submitted</div>' : '') + '</div>'
+                + royal('🤴', 'KING', 'king', 'tm-t2') + royal('👸', 'QUEEN', 'queen', 'tm-t3');
+            document.getElementById('dashBoard').innerHTML = ranked.length ? ranked.map((x, i) => '<tr><td>' + (i + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.cls) + '</td><td><b>' + x.q + ' ⭐</b> <span style="color:#64748b;font-size:.8rem">(' + (x.nfin || 0) + '/3 submitted)</span></td></tr>').join('') : '<tr><td class="e" colspan="4">Students will appear here.</td></tr>';
             const mi = r.mistakes || [];
             document.getElementById('dashMistakes').innerHTML = mi.length ? mi.map(x => '<tr><td>' + timeText(x.t) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.cls) + '</td><td>' + esc(x.detail) + '</td><td>' + esc(x.deduct) + '</td></tr>').join('') : '<tr><td class="e" colspan="5">No mistakes recorded yet.</td></tr>';
         }
@@ -2063,6 +2080,9 @@ window.onload = function () {
             const q = v => '"' + String(v).replace(/"/g, '""') + '"';
             let csv = 'Room ' + hostCode + '\n\nLEADERBOARD\nRank,Student,Class,Stars\n';
             (r.students || []).slice().sort((a, b) => b.q - a.q).forEach((x, i) => { csv += [i + 1, q(x.name), q(x.cls), x.q].join(',') + '\n'; });
+            { const pm = (hostParty && hostParty.members) || {}; const tp = key => { const c = {}; Object.values(pm).forEach(m => { if (m.inside && m[key] && pm[m[key]]) c[m[key]] = (c[m[key]] || 0) + 1; }); const v = Math.max(0, ...Object.values(c)); return Object.keys(c).filter(id => c[id] === v).map(id => pm[id].name).join(' & '); };
+            const top = (r.students || []).slice().sort((a, b) => b.q - a.q)[0];
+            csv += '\nWINNERS\nEnglish Champion,' + q(top ? top.name : '') + '\nKing,' + q(tp('king')) + '\nQueen,' + q(tp('queen')) + '\n'; }
             csv += '\nMISTAKES\nTime,Student,Class,Mistake,Deduction\n';
             (r.mistakes || []).slice().sort((a, b) => a.t - b.t).forEach(x => { csv += [q(new Date(x.t).toLocaleString()), q(x.name), q(x.cls), q(x.detail), q(x.deduct)].join(',') + '\n'; });
             const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -2587,6 +2607,7 @@ function showResult() {
     resultShown = true;
     const line = (icon, title, key) => { const c = tally(key); return `<h3>${icon} Best ${title}</h3><p class="clue">${c.names.length ? c.names.map(esc).join(' & ') + ` (${c.votes} vote${c.votes > 1 ? 's' : ''})` : 'No votes'}</p>`; };
     closeHall();
+    try { playCheerSFX(); speakWithDuck('Congratulations!', 0.9); } catch (e) {}
     $('resultCard').innerHTML = `<h2>🏁 Voting is finished!</h2>${line('🤴', 'King', 'king')}${line('👸', 'Queen', 'queen')}<button class="fin-btn" onclick="closeHall('resultModal')">OK</button>`;
     $('resultModal').classList.remove('hidden');
 }
