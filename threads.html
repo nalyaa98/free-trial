@@ -1703,7 +1703,7 @@ window.onload = function () {
 </script>
 <script>
 /* ===== Rooms: GitHub page + the teacher's own Google Sheet (Apps Script) ===== */
-        const ROOMS_ON = false;   // false = no room code (for checking). true = teacher hosts a room.
+        const ROOMS_ON = true;   // true = teacher hosts a room.
         if (!ROOMS_ON) document.body.classList.add('no-rooms');
         const DEFAULT_BACKEND = 'https://script.google.com/macros/s/AKfycbx-jTpSRTzFJwEr9wgX7zI32i18vpXFTt-weL6Wrj7CMERqHR8JGwTW0k_grXkF9zzXeQ/exec';   // OPTIONAL: your own Apps Script link (ends with /exec). Lets your own students join without a student link.
         let POLL_MS = 2500, AUTO_END_MS = 60000, STALE_LOCAL_MS = 60000;
