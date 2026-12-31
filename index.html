@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Alyaa's Classroom Games</title>
+<style>
+:root{--ink:#2b2350;--soft:#6b5f99;--card:#fff;--bg1:#fff4e0;--bg2:#efe4ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 40px}
+h1{text-align:center;font-size:clamp(1.6rem,5vw,2.4rem);margin:.4rem 0 .2rem}
+.sub{text-align:center;color:var(--soft);margin:0 0 1.2rem;font-size:1.05rem}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 18px rgba(80,50,160,.14);display:flex;flex-direction:column;gap:8px;border:3px solid transparent;transition:.15s}
+.card .ico{font-size:2.6rem;line-height:1}
+.card h2{margin:.1rem 0;font-size:1.25rem}
+.card p{margin:0;color:var(--soft);font-size:.95rem;flex:1}
+.card a.play{display:block;text-align:center;text-decoration:none;font-weight:800;color:#fff;border-radius:14px;padding:.7rem;margin-top:6px}
+.c1 a.play{background:#2f9e6f}.c2 a.play{background:#c0702a}.c3 a.play{background:#7a4fd0}
+.tag{display:none;font-size:.8rem;font-weight:800;border-radius:99px;padding:.15rem .7rem;width:max-content}
+.card.chosen{border-color:#ffb800}.card.chosen .tag{display:inline-block;background:#fff0c2;color:#7a5600}
+.card.locked{opacity:.5}.card.locked .tag{display:inline-block;background:#eee;color:#666}
+.teacher{margin-top:22px;background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 18px rgba(80,50,160,.14)}
+.teacher h3{margin:0 0 .3rem}
+.teacher p{margin:.2rem 0 .7rem;color:var(--soft);font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:180px;font:inherit;padding:.65rem .8rem;border:2px solid #d7ccf5;border-radius:12px}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:.65rem 1.1rem;background:#4a2b8f;color:#fff;cursor:pointer}
+button.ghost{background:#eee;color:#444}
+#status{margin-top:.8rem;font-weight:700;display:none;border-radius:12px;padding:.7rem .9rem}
+#status.ok{display:block;background:#e5f8ec;color:#17603a}
+#status.bad{display:block;background:#fde8e8;color:#8a1f1f}
+#status.info{display:block;background:#fff6dc;color:#6b4d00}
+.how{margin:.8rem 0 0;font-size:.9rem;color:var(--soft)}
+footer{text-align:center;margin-top:26px;font-weight:800;color:#4a2b8f}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎓 Teacher Alyaa's Classroom Games</h1>
+  <p class="sub">Vocabulary games for your class. Choose a game to play!</p>
+
+  <div class="games">
+    <div class="card c1" id="g-bekind"><span class="ico">🌹</span><span class="tag" id="t-bekind"></span>
+      <h2>Be Kind, Not a Bully Quest</h2><p>Students learn kindness words and choose how to stand up to bullying.</p>
+      <a class="play" href="bekind.html">Open game</a></div>
+    <div class="card c2" id="g-chocomarket"><span class="ico">🍫</span><span class="tag" id="t-chocomarket"></span>
+      <h2>ChocoMarket Vocabulary Quest</h2><p>Spell, sell and earn money while learning 15 chocolate market words.</p>
+      <a class="play" href="chocomarket.html">Open game</a></div>
+    <div class="card c3" id="g-threads"><span class="ico">🧵</span><span class="tag" id="t-threads"></span>
+      <h2>Threads of Malaysia</h2><p>Dress the characters in Malaysian outfits and learn their stories.</p>
+      <a class="play" href="threads.html">Open game</a></div>
+  </div>
+
+  <div class="teacher">
+    <h3>👩‍🏫 Teacher password</h3>
+    <p>Teachers: type your password once here. It works in all the games you are allowed to use, when you press "Host a game".</p>
+    <div class="row">
+      <input id="pw" type="password" placeholder="Teacher password" autocomplete="off">
+      <button id="save">Check password</button>
+      <button id="clear" class="ghost">Forget</button>
+    </div>
+    <div id="status"></div>
+    <p class="how">Free trial: choose 1 game and host it up to 3 times. A hosted game is counted when you press Start. Students never need a password.</p>
+  </div>
+  <footer>Created by Teacher Alyaa</footer>
+</div>
+
+<script>
+var BACKEND = 'https://script.google.com/macros/s/AKfycbx-jTpSRTzFJwEr9wgX7zI32i18vpXFTt-weL6Wrj7CMERqHR8JGwTW0k_grXkF9zzXeQ/exec';
+var NAMES = { bekind: 'Be Kind', chocomarket: 'ChocoMarket', threads: 'Threads of Malaysia' };
+var ids = ['bekind', 'chocomarket', 'threads'];
+function $(i) { return document.getElementById(i); }
+function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function device() {
+  var d = lsGet('bq_device');
+  if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); lsSet('bq_device', d); }
+  return d;
+}
+function say(cls, t) { var s = $('status'); s.className = cls; s.textContent = t; }
+function reset() { ids.forEach(function (g) { $('g-' + g).className = 'card c' + (ids.indexOf(g) + 1); $('t-' + g).textContent = ''; }); }
+function mark(g, cls, t) { var c = $('g-' + g); c.classList.add(cls); $('t-' + g).textContent = t; }
+var ERR = {
+  bad: 'Wrong password. Please check and try again.',
+  expired: 'This password has expired. Please contact Teacher Alyaa.',
+  wait: 'Too many wrong tries. Please wait a few minutes.'
+};
+function show(r) {
+  reset();
+  var who = r.owner ? ' Hello ' + r.owner + '!' : '';
+  if (r.expired) { say('bad', ERR.expired); return; }
+  var until = r.expires ? ' Valid until ' + r.expires + '.' : '';
+  if (r.plan === 'trial') {
+    if (r.hostsLeft <= 0) { say('bad', 'Your free trial has finished. Please contact Teacher Alyaa to get the full password.'); return; }
+    if (r.chosen) {
+      ids.forEach(function (g) { if (g === r.chosen) mark(g, 'chosen', 'Your trial game'); else mark(g, 'locked', 'Not in trial'); });
+      say('ok', '✅ Free trial.' + who + ' Your game: ' + NAMES[r.chosen] + '. Games you can still host: ' + r.hostsLeft + ' of ' + r.hostsMax + '.' + until);
+    } else {
+      say('ok', '✅ Free trial.' + who + ' Choose 1 game below and host it. You can host ' + r.hostsLeft + ' games. The first game you start becomes your trial game.' + until);
+    }
+  } else if (r.plan === 'list') {
+    ids.forEach(function (g) { if (r.games.indexOf(g) >= 0) mark(g, 'chosen', 'Included'); else mark(g, 'locked', 'Not included'); });
+    say('ok', '✅ Password OK.' + who + until);
+  } else {
+    say('ok', '✅ Password OK. All games included.' + who + until);
+  }
+}
+function check(pw, quiet) {
+  say('info', 'Checking...');
+  fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: 'licinfo', pw: pw, device: device() }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.error) {
+        if (j.error === 'bad' || j.error === 'expired') { lsDel('bq_host_pw'); lsDel('bq_host_pw_hub'); }
+        say('bad', ERR[j.error] || 'Something went wrong. Please try again.'); reset(); return;
+      }
+      lsSet('bq_host_pw', pw);
+      show(j);
+    })
+    .catch(function () { say('bad', quiet ? 'Cannot check the password right now. You can still play.' : 'Cannot reach the server. Check your internet and try again.'); });
+}
+$('save').onclick = function () { var v = $('pw').value.trim(); if (!v) { say('bad', 'Please type your password.'); return; } check(v); };
+$('pw').onkeydown = function (e) { if (e.key === 'Enter') $('save').onclick(); };
+$('clear').onclick = function () { lsDel('bq_host_pw'); $('pw').value = ''; reset(); say('info', 'Password forgotten on this device.'); };
+(function () { var p = lsGet('bq_host_pw'); if (p) { $('pw').value = p; check(p, true); } })();
+</script>
+</body>
+</html>
