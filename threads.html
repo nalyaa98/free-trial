@@ -1519,7 +1519,7 @@ const itemCost = id => itemsOf(id).reduce((n, x) => n + ALL_ITEMS[x].cost, 0);
 /* ===== Class chat and party room =====
    CHAT_URL empty = PRACTICE mode: works only on this computer (open two tabs to test).
    To let students on different devices chat, paste your Apps Script web app link here. */
-const CHAT_URL = '';
+const CHAT_URL = 'https://script.google.com/macros/s/AKfycbx-jTpSRTzFJwEr9wgX7zI32i18vpXFTt-weL6Wrj7CMERqHR8JGwTW0k_grXkF9zzXeQ/exec';
 const CHECK_MODE = false;   // shows a "free stars" button for the teacher. Set to false before class.
 const PHRASES = ['Hello, everyone!', 'I am wearing …', 'I will bring …', 'What will you bring?', 'Your outfit is beautiful!', 'The food looks delicious!', 'Selamat datang! Welcome!', 'Thank you!', 'Goodbye! Thank you for inviting me.'];
 const RUDE = /\b(stupid|idiot|ugly|hate|dumb|shut up|loser|bodoh|hodoh|babi|sial|bangang|fuck|shit|bitch)\b/gi;
@@ -1571,7 +1571,7 @@ if (!CHAT_URL) window.addEventListener('storage', () => { if (partyTimer) partyS
 
 function renderParty() {
     if (party.stage === 'code') {                     // no code to type: classmates share a room by their class name
-        party.code = (currentStudentClass || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'CLASS';
+        party.code = (typeof myRoom !== 'undefined' && myRoom) ? 'R' + myRoom : ((currentStudentClass || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'CLASS');
         party.stage = 'dress'; renderParty(); partyRun(true); return;
     }
     const inside = party.stage === 'inside';
